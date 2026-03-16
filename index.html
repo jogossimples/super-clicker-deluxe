@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Clicker Deluxe</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --accent: #f39c12;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --bg: #f5f5f5;
+            --card-bg: white;
+            --text: #333;
+            --text-light: #666;
+        }
+        body.dark-mode {
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #f0f0f0;
+            --text-light: #aaa;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .header-title {
+            font-size: 2em;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-controls {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .game-area {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            grid-column: 1 / -1;
+        }
+        .title {
+            font-size: 2.5em;
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+        .score-display {
+            font-size: 3.5em;
+            color: var(--secondary);
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .score-label {
+            font-size: 1.2em;
+            color: var(--text-light);
+            margin-bottom: 30px;
+        }
+        .clicker-button {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            font-size: 5em;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            margin: 30px auto;
+            font-weight: bold;
+        }
+        .clicker-button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.6);
+        }
+        .clicker-button:active {
+            transform: scale(0.92);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .stat-item {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 15px;
+            border-radius: 10px;
+            color: white;
+        }
+        .stat-label {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            color: white;
+            font-weight: bold;
+            font-size: 1.4em;
+        }
+        .sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .panel {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .panel-title {
+            font-size: 1.3em;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        .upgrade-btn, .item-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        .upgrade-btn:hover, .item-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .upgrade-btn:disabled, .item-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .upgrade-info {
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.9);
+            margin-top: 3px;
+        }
+        .cost {
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .floating-number {
+            position: fixed;
+            pointer-events: none;
+            font-weight: bold;
+            font-size: 1.8em;
+            animation: float-up 1s ease-out forwards;
+            color: var(--primary);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        @keyframes float-up {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
+        }
+        .milestone {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--danger) 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+            animation: pulse 0.5s;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .reset-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+        .achievement {
+            background: linear-gradient(135deg, var(--accent) 0%, #e67e22 100%);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 5px 0;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .bonus-indicator {
+            background: var(--success);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+            text-align: center;
+            animation: pulse 1s infinite;
+        }
+        .chart-container {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        .chart-title {
+            font-size: 1.2em;
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .bonus-list {
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+        .bonus-item {
+            padding: 5px;
+            margin: 3px 0;
+            background: rgba(0,0,0,0.1);
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+        @media (max-width: 1200px) {
+            .container { grid-template-columns: 1fr; }
+            .main-content { grid-template-columns: 1fr; }
+            .sections { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .title { font-size: 1.8em; }
+            .score-display { font-size: 2.2em; }
+            .clicker-button { width: 150px; height: 150px; font-size: 3em; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">🎮 Super Clicker DELUXE</div>
+        <div class="header-controls">
+            <button class="btn-icon" id="soundBtn" title="Som Ativado">🔊</button>
+            <button class="btn-icon" id="darkModeBtn" title="Modo Escuro">🌙</button>
+            <button class="btn-icon" id="statsBtn" title="Estatísticas">📊</button>
+        </div>
+    </div>
+
+    <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="game">🎮 Jogo</button>
+        <button class="tab-btn" data-tab="stats">📊 Estatísticas</button>
+        <button class="tab-btn" data-tab="settings">⚙️ Configurações</button>
+    </div>
+
+    <div id="gameTab" class="tab-content active">
+        <div class="container">
+            <div class="main-content">
+                <div class="game-area">
+                    <h1 class="title">🎯 Clique AQUI!</h1>
+                    <div class="score-label">💰 Pontuação</div>
+                    <div class="score-display" id="score">0</div>
+                    <button class="clicker-button" id="clickerBtn">👆</button>
+                    <div class="bonus-indicator" id="bonusIndicator" style="display:none;"></div>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-label">💥 Dano/Clique</div>
+                            <div class="stat-value" id="damagePerClick">1</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">⚙️ Cliques</div>
+                            <div class="stat-value" id="totalClicks">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">📈 Ganho/s</div>
+                            <div class="stat-value" id="perSecond">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">⭐ Nível</div>
+                            <div class="stat-value" id="level">1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sections">
+                    <div class="panel">
+                        <div class="panel-title">⚡ Melhorias de Clique</div>
+                        <button class="upgrade-btn" id="upgrade1">Clique Forte<br><span class="upgrade-info">+1 dano | <span class="cost" id="cost1">10</span></span></button>
+                        <button class="upgrade-btn" id="upgrade2">Super Clique<br><span class="upgrade-info">+5 dano | <span class="cost" id="cost2">100</span></span></button>
+                        <button class="upgrade-btn" id="upgrade3">Mega Clique<br><span class="upgrade-info">+20 dano | <span class="cost" id="cost3">1000</span></span></button>
+                        <button class="upgrade-btn" id="upgrade4">Ultra Clique<br><span class="upgrade-info">+100 dano | <span class="cost" id="cost4">50000</span></span></button>
+                        <button class="upgrade-btn" id="upgrade5">Clique Supremo<br><span class="upgrade-info">+500 dano | <span class="cost" id="cost5">500000</span></span></button>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-title">🤖 Assistentes</div>
+                        <button class="upgrade-btn" id="assistant1">Robô Básico<br><span class="upgrade-info">+1/s | <span class="cost" id="costA1">50</span></span></button>
+                        <button class="upgrade-btn" id="assistant2">Robô Pro<br><span class="upgrade-info">+5/s | <span class="cost" id="costA2">500</span></span></button>
+                        <button class="upgrade-btn" id="assistant3">Robô Ultra<br><span class="upgrade-info">+25/s | <span class="cost" id="costA3">5000</span></span></button>
+                        <button class="upgrade-btn" id="assistant4">IA Suprema<br><span class="upgrade-info">+100/s | <span class="cost" id="costA4">100000</span></span></button>
+                        <button class="upgrade-btn" id="assistant5">Superinteligência<br><span class="upgrade-info">+500/s | <span class="cost" id="costA5">1000000</span></span></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="panel">
+                    <div class="panel-title">🎁 Loja Especial</div>
+                    <button class="item-btn" id="item1">Multiplicador 2x<br><span class="upgrade-info">+2x ganho | <span class="cost" id="costI1">10000</span></span></button>
+                    <button class="item-btn" id="item2">Bônus Crítico<br><span class="upgrade-info">+10% crítico | <span class="cost" id="costI2">50000</span></span></button>
+                    <button class="item-btn" id="item3">Acelerador<br><span class="upgrade-info">+50% velocidade | <span class="cost" id="costI3">100000</span></span></button>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">✨ Bônus Ativos</div>
+                    <div id="bonusList" class="bonus-list">
+                        <div class="bonus-item">Nenhum bônus ativo</div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">🏆 Conquistas</div>
+                    <div id="achievements"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">📋 Resumo</div>
+                    <div class="bonus-item">Sessão: <strong id="sessionTime">0m</strong></div>
+                    <div class="bonus-item">Taxa: <strong id="cps">0/s</strong></div>
+                    <div class="bonus-item">Multiplicador: <strong id="multiplier">1x</strong></div>
+                </div>
+
+                <div class="panel">
+                    <button class="reset-btn" id="resetBtn">🔄 Reiniciar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="statsTab" class="tab-content">
+        <div class="chart-container">
+            <div class="chart-title">📈 Gráfico de Progresso</div>
+            <canvas id="progressChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">💰 Distribuição de Ganhos</div>
+            <canvas id="gainsChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <div class="chart-title">⏱️ Histórico de Cliques</div>
+            <canvas id="clicksChart"></canvas>
+        </div>
+    </div>
+
+    <div id="settingsTab" class="tab-content">
+        <div class="panel" style="max-height: none;">
+            <div class="panel-title">⚙️ Configurações do Jogo</div>
+            <div style="margin: 20px 0;">
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" id="soundToggle" checked> 🔊 Ativar Som
+                </label>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" id="particlesToggle" checked> ✨ Efeitos
+                </label>
+                <label style="display: block; margin-bottom: 10px;">
+                    <input type="checkbox" id="notificationsToggle" checked> 📢 Notificações
+                </label>
+            </div>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--text-light);">
+                <div class="panel-title">📊 Dados</div>
+                <button class="upgrade-btn" id="exportBtn" style="margin-top: 10px;">💾 Exportar</button>
+                <button class="upgrade-btn" id="importBtn" style="margin-top: 10px; background: var(--success);">📥 Importar</button>
+                <input type="file" id="importFile" style="display: none;" accept=".json">
+            </div>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--text-light);">
+                <div class="panel-title">🗑️ Perigo</div>
+                <button class="reset-btn" id="hardResetBtn">❌ Reiniciar Completo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
